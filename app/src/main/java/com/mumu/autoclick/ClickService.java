@@ -34,6 +34,9 @@ public class ClickService extends AccessibilityService {
     private boolean panelShown = false;
     private TextView stateLabel;
     private Button toggleBtn;
+    private Button observeBtn;
+    private ScreenObserver screenObserver;
+    private String lastOcr = "";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
@@ -48,12 +51,22 @@ public class ClickService extends AccessibilityService {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         cfg = ConfigStore.load(this);
         buildPanel();
+        screenObserver = new ScreenObserver(this, new ScreenObserver.Listener() {
+            @Override public void onText(String text) {
+                lastOcr = text == null ? "" : text.trim();
+                updatePanel();
+            }
+            @Override public void onError(String message) {
+                Toast.makeText(ClickService.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
     public void onDestroy() {
         running = false;
         picking = false;
+        if (screenObserver != null) screenObserver.close();
         handler.removeCallbacksAndMessages(null);
         removeViewSafe(panelView);
         removeViewSafe(pickerView);
@@ -131,10 +144,23 @@ public class ClickService extends AccessibilityService {
         });
         Button pickBtn = makeButton("取点");
         pickBtn.setOnClickListener(v -> enterPickMode());
+        observeBtn = makeButton("识屏");
+        observeBtn.setOnClickListener(v -> {
+            if (screenObserver == null) return;
+            if (screenObserver.isRunning()) {
+                screenObserver.stop();
+                Toast.makeText(this, "已停止屏幕识别", Toast.LENGTH_SHORT).show();
+            } else {
+                screenObserver.start();
+                Toast.makeText(this, "开始每 5 秒识别画面文字（仅观察）", Toast.LENGTH_SHORT).show();
+            }
+            updatePanel();
+        });
         Button hideBtn = makeButton("隐藏");
         hideBtn.setOnClickListener(v -> hidePanel());
         row.addView(toggleBtn);
         row.addView(pickBtn);
+        row.addView(observeBtn);
         row.addView(hideBtn);
         root.addView(row);
 
@@ -327,6 +353,10 @@ public class ClickService extends AccessibilityService {
             stateLabel.setText("待机 · 点位 " + cfg.points.size() + " 个 · 累计 " + totalClicks + " 次");
         }
         toggleBtn.setText(running ? "停止" : "开始");
+        if (observeBtn != null) observeBtn.setText(screenObserver != null && screenObserver.isRunning() ? "停识别" : "识屏");
+        if (screenObserver != null && screenObserver.isRunning() && !lastOcr.isEmpty()) {
+            stateLabel.setText(stateLabel.getText() + "\n识别：" + lastOcr.substring(0, Math.min(80, lastOcr.length())));
+        }
     }
 
     private Button makeButton(String text) {
