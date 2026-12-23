@@ -2,6 +2,7 @@ name: Build MuMu Game Automation Assistant
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -37,3 +38,16 @@ jobs:
           name: mumu-game-automation-v0.3
           path: mumu-game-automation-v0.3.apk
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.0-automation
+          name: MuMu Game Automation Assistant v0.3.0
+          body: |
+            V0.3 automation framework test build.
+            Includes OCR-based screen observation and a preliminary state-machine framework.
+            Real-game task flows and coordinates have not yet been validated on MuMu12.
+          files: mumu-game-automation-v0.3.apk
+          make_latest: true
