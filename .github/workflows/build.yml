@@ -1,4 +1,4 @@
-name: Build MuMu Auto Clicker APK
+name: Build MuMu Auto Clicker Test APK
 
 on:
   push:
@@ -29,21 +29,23 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Prepare APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk mumu-auto-clicker.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk mumu-auto-clicker-v0.2-test.apk
 
-      - name: Upload artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mumu-auto-clicker-apk
-          path: mumu-auto-clicker.apk
+          name: mumu-auto-clicker-v0.2-test
+          path: mumu-auto-clicker-v0.2-test.apk
+          retention-days: 30
 
       - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: MuMu Auto Clicker v1.0
+          tag_name: v0.2-test
+          name: MuMu Auto Clicker v0.2 Test
           body: |
-            Android accessibility auto-clicker APK for MuMu emulator.
-            Enable the accessibility service inside the emulator after install.
-          files: mumu-auto-clicker.apk
+            Test build with Chinese OCR screen observation.
+            OCR is observational only; no uncalibrated game actions are triggered.
+          files: mumu-auto-clicker-v0.2-test.apk
           make_latest: true
