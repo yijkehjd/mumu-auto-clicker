@@ -10,7 +10,6 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 
 import com.google.mlkit.vision.common.InputImage;
-import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
@@ -36,7 +35,6 @@ public final class ScreenObserver {
             new ChineseTextRecognizerOptions.Builder().build());
     private boolean running;
     private boolean busy;
-    private long lastCaptureAt;
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (!running) return;
@@ -59,6 +57,8 @@ public final class ScreenObserver {
         running = true;
         main.post(ticker);
     }
+
+    public boolean isRunning() { return running; }
 
     public void stop() {
         running = false;
@@ -96,7 +96,8 @@ public final class ScreenObserver {
                                 reportError("没有取得可识别的屏幕图像");
                                 return;
                             }
-                            recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                            final Bitmap finalBitmap = bitmap;
+                            recognizer.process(InputImage.fromBitmap(finalBitmap, 0))
                                     .addOnSuccessListener(executor, text -> {
                                         String value = text.getText();
                                         main.post(() -> {
@@ -108,7 +109,7 @@ public final class ScreenObserver {
                                         busy = false;
                                         reportError("OCR 识别失败：" + error.getMessage());
                                     })
-                                    .addOnCompleteListener(executor, task -> bitmap.recycle());
+                                    .addOnCompleteListener(executor, task -> finalBitmap.recycle());
                         }
 
                         @Override
