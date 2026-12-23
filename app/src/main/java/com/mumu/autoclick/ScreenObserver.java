@@ -7,8 +7,6 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.annotation.NonNull;
-
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
@@ -33,8 +31,8 @@ public final class ScreenObserver {
     private final Executor executor = Executors.newSingleThreadExecutor();
     private final TextRecognizer recognizer = TextRecognition.getClient(
             new ChineseTextRecognizerOptions.Builder().build());
-    private boolean running;
-    private boolean busy;
+    private volatile boolean running;
+    private volatile boolean busy;
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (!running) return;
@@ -78,7 +76,7 @@ public final class ScreenObserver {
             service.takeScreenshot(android.view.Display.DEFAULT_DISPLAY, executor,
                     new AccessibilityService.TakeScreenshotCallback() {
                         @Override
-                        public void onSuccess(@NonNull AccessibilityService.ScreenshotResult result) {
+                        public void onSuccess(AccessibilityService.ScreenshotResult result) {
                             Bitmap bitmap = null;
                             HardwareBuffer buffer = result.getHardwareBuffer();
                             try {
