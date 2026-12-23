@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MuMu 连点器</string>
-    <string name="service_description">在 MuMu 模拟器中按预设坐标派发点击手势，用于重复操作自动化。</string>
+    <string name="app_name">MuMu 智能自动化助手</string>
+    <string name="service_description">识别当前屏幕可见文字，并在用户启动自动化模式后执行相应游戏界面操作。</string>
 </resources>
